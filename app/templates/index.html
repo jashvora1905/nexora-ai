@@ -1,3 +1,33 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexora</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
-<body><section id="auth-screen" class="auth-screen"><div class="auth-card"><div class="brand-mark">✦</div><h1>Nexora</h1><p class="muted">Your personal AI workspace</p><div class="tabs"><button id="login-tab" class="active">Log in</button><button id="register-tab">Create account</button></div><form id="auth-form"><label id="name-wrap" class="hidden">Name<input id="name" maxlength="80" autocomplete="name"></label><label>Email<input id="email" type="email" required autocomplete="email"></label><label>Password<input id="password" type="password" required minlength="8" autocomplete="current-password"></label><button class="primary full" type="submit" id="auth-submit">Log in</button><p id="auth-error" class="error"></p></form></div></section>
-<div id="app-screen" class="app hidden"><aside class="sidebar"><div class="side-top"><div class="brand"><span class="brand-mark small">✦</span><b>Nexora</b></div><button id="new-chat" class="new-chat">＋ New chat</button></div><div class="side-label">YOUR CHATS</div><nav id="conversation-list"></nav><div class="account"><div><b id="account-name">User</b><small id="account-email"></small></div><button id="logout">Log out</button></div></aside><main class="main"><header><div><strong>Nexora</strong><span class="status">● Ready</span></div><button id="mobile-new" class="new-chat mobile-only">＋ New chat</button></header><section id="chat-content" class="chat-content"><div class="welcome"><div class="welcome-icon">✦</div><h1>What can I help with?</h1><p>Your AI workspace starts here.</p><div class="suggestions"><button data-prompt="Explain a complex topic in simple terms.">Explain a topic</button><button data-prompt="Help me brainstorm creative ideas.">Brainstorm ideas</button><button data-prompt="Help me write a professional email.">Write something</button></div></div></section><form id="message-form" class="composer"><textarea id="message-input" rows="1" placeholder="Message Nexora…" maxlength="50000"></textarea><button type="submit" aria-label="Send">↑</button><small>AI can make mistakes. Verify important information.</small></form></main></div><script src="{{ url_for('static', filename='js/app.js') }}"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff"><title>Nexora</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<section id="auth-screen" class="auth-screen"><div class="auth-card">
+  <div class="brand-mark">✦</div><h1>Nexora</h1><p class="muted">Your personal AI workspace</p>
+  <div class="tabs"><button id="login-tab" class="active" type="button">Log in</button><button id="register-tab" type="button">Create account</button></div>
+  <form id="auth-form"><label id="name-wrap" class="hidden">Name<input id="name" maxlength="80" autocomplete="name"></label>
+    <label>Email<input id="email" type="email" required autocomplete="email"></label>
+    <label>Password<input id="password" type="password" required minlength="8" autocomplete="current-password"></label>
+    <button class="primary full" type="submit" id="auth-submit">Log in</button><p id="auth-error" class="error" role="alert"></p>
+  </form>
+</div></section>
+<div id="app-screen" class="app hidden">
+  <aside class="sidebar"><div class="side-top"><div class="brand"><span class="brand-mark small">✦</span><b>Nexora</b></div><button id="new-chat" class="new-chat" type="button">＋ New chat</button></div>
+    <div class="side-label">YOUR CHATS</div><nav id="conversation-list" aria-label="Conversations"></nav>
+    <div class="account"><div><b id="account-name">User</b><small id="account-email"></small></div><button id="logout" type="button">Log out</button></div>
+  </aside>
+  <main class="main"><header><div class="header-brand"><strong>Nexora</strong><span id="connection-status" class="status">Checking model…</span></div>
+    <div class="header-actions"><button id="theme-toggle" class="theme-toggle" type="button">☾ Dark mode</button><label class="model-picker">Model<select id="model-select" aria-label="Select model"><option>qwen3:1.7b</option></select></label><button id="mobile-new" class="new-chat mobile-only" type="button">＋ New chat</button></div>
+  </header>
+  <section id="chat-content" class="chat-content" aria-live="polite"><div class="welcome"><div class="welcome-icon">✦</div><h1>What can I help with?</h1><p>Your AI workspace starts here.</p><div class="suggestions"><button data-prompt="Explain a complex topic in simple terms." type="button">Explain a topic</button><button data-prompt="Help me brainstorm creative ideas." type="button">Brainstorm ideas</button><button data-prompt="Help me write a professional email." type="button">Write something</button></div></div></section>
+  <form id="message-form" class="composer"><textarea id="message-input" rows="1" placeholder="Message Nexora…" maxlength="50000" aria-label="Message Nexora"></textarea>
+    <button id="send-button" type="submit" aria-label="Send message">↑</button><button id="stop-button" class="stop-button hidden" type="button" aria-label="Stop generating">■</button>
+    <small>AI can make mistakes. Verify important information.</small>
+  </form></main>
+</div>
+<script src="{{ url_for('static', filename='js/app.js', v='4') }}"></script>
+</body></html>

@@ -18,3 +18,8 @@ class Config:
     JWT_COOKIE_SAMESITE = 'Lax'
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=8)
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024
+    OLLAMA_BASE_URL = os.getenv('OLLAMA_BASE_URL', 'http://127.0.0.1:11434')
+    OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'qwen3:1.7b')
+    OLLAMA_TIMEOUT = int(os.getenv('OLLAMA_TIMEOUT', '180'))
+    CHAT_HISTORY_LIMIT = int(os.getenv('CHAT_HISTORY_LIMIT', '24'))
+    LLM_SYSTEM_PROMPT = os.getenv('LLM_SYSTEM_PROMPT', 'You are Nexora, a helpful, clear, and thoughtful AI assistant. Be accurate, acknowledge uncertainty, and format answers for readability.')

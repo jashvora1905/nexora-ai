@@ -46,7 +46,7 @@ def add_message(conversation_id):
     c = owned_conversation(conversation_id)
     if not c: return jsonify(error='Conversation not found.'), 404
     data = request.get_json(silent=True) or {}; role = data.get('role'); content = str(data.get('content','')).strip()
-    if role not in ('user','assistant') or not content: return jsonify(error='A valid role and non-empty content are required.'), 400
+    if role != 'user' or not content: return jsonify(error='Only non-empty user messages can be added through this endpoint.'), 400
     if len(content) > 50000: return jsonify(error='Message exceeds the 50,000 character limit.'), 413
     m = Message(conversation_id=c.id, role=role, content=content); db.session.add(m)
     if role == 'user' and c.title == 'New chat': c.title = content[:60] + ('…' if len(content) > 60 else '')

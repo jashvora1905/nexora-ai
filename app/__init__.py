@@ -5,6 +5,7 @@ from app.config import Config
 from app.extensions import db
 from app.routes.auth import auth_bp
 from app.routes.conversations import conversations_bp
+from app.routes.chat import chat_bp
 from app.utils.errors import register_error_handlers
 
 def create_app(config_class=Config):
@@ -16,6 +17,7 @@ def create_app(config_class=Config):
     from app import models  # noqa: F401
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(conversations_bp, url_prefix='/api/conversations')
+    app.register_blueprint(chat_bp, url_prefix='/api/chat')
     register_error_handlers(app)
     @app.get('/')
     def index():
