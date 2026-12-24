@@ -6,6 +6,7 @@ from app.extensions import db
 from app.routes.auth import auth_bp
 from app.routes.conversations import conversations_bp
 from app.routes.chat import chat_bp
+from app.routes.personalization import personalization_bp
 from app.utils.errors import register_error_handlers
 
 def create_app(config_class=Config):
@@ -18,6 +19,7 @@ def create_app(config_class=Config):
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(conversations_bp, url_prefix='/api/conversations')
     app.register_blueprint(chat_bp, url_prefix='/api/chat')
+    app.register_blueprint(personalization_bp, url_prefix='/api/personalization')
     register_error_handlers(app)
     @app.get('/')
     def index():

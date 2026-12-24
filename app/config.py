@@ -22,4 +22,5 @@ class Config:
     OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'qwen3:1.7b')
     OLLAMA_TIMEOUT = int(os.getenv('OLLAMA_TIMEOUT', '180'))
     CHAT_HISTORY_LIMIT = int(os.getenv('CHAT_HISTORY_LIMIT', '24'))
+    MEMORY_MAX_ITEMS = int(os.getenv('MEMORY_MAX_ITEMS', '50'))
     LLM_SYSTEM_PROMPT = os.getenv('LLM_SYSTEM_PROMPT', 'You are Nexora, a helpful, clear, and thoughtful AI assistant. Be accurate, acknowledge uncertainty, and format answers for readability.')

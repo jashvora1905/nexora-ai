@@ -5,6 +5,8 @@ from flask_jwt_extended import get_jwt_identity, jwt_required
 from app.extensions import db
 from app.models.conversation import Conversation
 from app.models.message import Message
+from app.models.user import User
+from app.models.memory import Memory
 from app.services.llm_service import LLMError, list_models, stream_chat
 
 chat_bp = Blueprint('chat', __name__)
@@ -20,7 +22,41 @@ def _history(conversation, omit_message_id=None):
         query = query.filter(Message.id != omit_message_id)
     rows = query.order_by(Message.created_at.desc(), Message.id.desc()).limit(current_app.config['CHAT_HISTORY_LIMIT']).all()
     messages = [{'role': m.role, 'content': m.content} for m in reversed(rows)]
-    return [{'role': 'system', 'content': current_app.config['LLM_SYSTEM_PROMPT']}, *messages]
+    user = db.session.get(User, conversation.user_id)
+    system = current_app.config['LLM_SYSTEM_PROMPT']
+    if user:
+        prefs = []
+        if user.response_style == 'concise': prefs.append('Prefer concise answers unless more detail is requested.')
+        elif user.response_style == 'detailed': prefs.append('Give thorough, well-structured explanations when useful.')
+        if user.preferred_language and user.preferred_language != 'Auto': prefs.append(f'Respond in {user.preferred_language} unless asked otherwise.')
+        if user.custom_instructions: prefs.append('User instructions: ' + user.custom_instructions)
+        memories = Memory.query.filter_by(user_id=user.id).order_by(Memory.updated_at.desc()).limit(current_app.config.get('MEMORY_MAX_ITEMS', 50)).all() if user.memory_enabled else []
+        if memories: prefs.append('Relevant things to remember about this user (use only when relevant; do not assume beyond these facts):\n' + '\n'.join('- ' + m.content for m in memories))
+        if prefs: system += '\n\nPersonalization preferences:\n' + '\n'.join(prefs)
+    return [{'role': 'system', 'content': system}, *messages]
+
+def _extract_memories(user_id, text):
+    """Conservatively save explicit first-person facts/preferences; never infer sensitive traits."""
+    user = db.session.get(User, user_id)
+    if not user or not user.memory_enabled: return
+    import re
+    patterns = [
+        (r'\b(?:my name is|i am called) ([^.!?]{2,80})', 'identity'),
+        (r'\b(?:i work as|my job is|i am a) ([^.!?]{2,100})', 'work'),
+        (r'\b(?:i prefer|i like|i love|i enjoy) ([^.!?]{2,160})', 'preferences'),
+        (r'\b(?:i am learning|i’m learning|im learning) ([^.!?]{2,120})', 'learning'),
+        (r'\b(?:my goal is|i want to) ([^.!?]{2,160})', 'goals'),
+        (r'\bremember that ([^.!?]{2,200})', 'general'),
+    ]
+    for pattern, category in patterns:
+        match = re.search(pattern, text, re.I)
+        if not match: continue
+        value = match.group(1).strip(' ,;:')
+        if not value or len(value) > 300: continue
+        content = value[0].upper() + value[1:]
+        if not Memory.query.filter_by(user_id=user_id, content=content).first():
+            db.session.add(Memory(user_id=user_id, content=content, category=category, source='automatic'))
+    db.session.commit()
 
 
 def _sse(event, payload):
@@ -82,6 +118,7 @@ def stream_response(conversation_id):
                 completion_tokens=usage.get('completion_tokens'),
             )
             db.session.add(assistant_message)
+            _extract_memories(conversation.user_id, content)
             if conversation.title == 'New chat':
                 conversation.title = content[:60].strip() + ('…' if len(content) > 60 else '')
             conversation.updated_at = db.func.now()

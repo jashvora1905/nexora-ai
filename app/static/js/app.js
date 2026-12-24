@@ -246,4 +246,48 @@ async function regenerateResponse() {
   } catch (err) { pending.text.textContent = err.name === 'AbortError' ? 'Regeneration stopped.' : `Unable to regenerate: ${err.message}`; pending.wrap.classList.add('error-message'); }
   finally { activeController = null; isGenerating = false; setGenerating(false); $('message-input').disabled = false; $('send-button').disabled = false; $('model-select').disabled = false; $('message-input').focus(); }
 }
+
+// Phase 3: user-controlled memory and personalization.
+const personalizationModal = $('personalization-modal');
+$('personalization-open').onclick = async () => { personalizationModal.classList.remove('hidden'); $('settings-status').textContent = ''; await loadPersonalization(); };
+$('personalization-close').onclick = () => personalizationModal.classList.add('hidden');
+personalizationModal.addEventListener('click', e => { if (e.target === personalizationModal) personalizationModal.classList.add('hidden'); });
+async function loadPersonalization() {
+  try {
+    const [settings, memories] = await Promise.all([api('/personalization'), api('/personalization/memories')]);
+    $('memory-enabled').checked = settings.settings.memory_enabled;
+    $('response-style').value = settings.settings.response_style;
+    $('preferred-language').value = settings.settings.preferred_language;
+    $('custom-instructions').value = settings.settings.custom_instructions;
+    renderMemories(memories.memories);
+  } catch (err) { $('settings-status').textContent = err.message; }
+}
+$('personalization-form').onsubmit = async e => {
+  e.preventDefault(); $('settings-status').textContent = 'Saving…';
+  try {
+    await api('/personalization', { method: 'PUT', body: JSON.stringify({
+      memory_enabled: $('memory-enabled').checked, response_style: $('response-style').value,
+      preferred_language: $('preferred-language').value.trim() || 'Auto', custom_instructions: $('custom-instructions').value
+    }) });
+    $('settings-status').textContent = 'Preferences saved.';
+  } catch (err) { $('settings-status').textContent = err.message; }
+};
+function renderMemories(items) {
+  const list = $('memory-list'); list.replaceChildren();
+  if (!items.length) { const empty = document.createElement('p'); empty.className = 'memory-empty'; empty.textContent = 'No saved memories yet. You can add one above or let Nexora learn useful details from your chats.'; list.append(empty); return; }
+  items.forEach(memory => {
+    const row = document.createElement('div'); row.className = 'memory-item';
+    const body = document.createElement('div'); const content = document.createElement('span'); content.textContent = memory.content;
+    const meta = document.createElement('small'); meta.textContent = `${memory.category} · ${memory.source === 'automatic' ? 'Saved from chat' : 'Added by you'}`;
+    body.append(content, meta); const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Delete'; remove.setAttribute('aria-label', 'Delete memory');
+    remove.onclick = async () => { try { await api('/personalization/memories/' + memory.id, { method: 'DELETE' }); await loadPersonalization(); } catch (err) { alert(err.message); } };
+    row.append(body, remove); list.append(row);
+  });
+}
+$('add-memory-form').onsubmit = async e => {
+  e.preventDefault(); const content = $('new-memory').value.trim(); if (!content) return;
+  try { await api('/personalization/memories', { method: 'POST', body: JSON.stringify({ content, category: 'general' }) }); $('new-memory').value = ''; await loadPersonalization(); }
+  catch (err) { alert(err.message); }
+};
+
 (async () => { try { const data = await api('/auth/me'); await startApp(data.user); } catch (_) { showAuth(); } })();

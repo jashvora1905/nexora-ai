@@ -1,6 +1,15 @@
-# Nexora — Phase 2: AI Chat Engine
+# Nexora — Phase 3: Memory & Personalization
 
 Nexora is a ChatGPT-like conversational AI application. Phase 2 adds a real, streaming LLM chat experience on top of the Phase 1 Flask, authentication, and persistent conversation foundation.
+
+## Phase 3 capabilities
+
+- User-controlled long-term memory with enable/disable setting.
+- Conservative automatic memory capture for explicit first-person facts, preferences, work, learning topics, and goals after successful responses.
+- Manual memory creation and deletion, with source/category labels.
+- Memory and preferences injected into the system context for future conversations.
+- Per-user response style, preferred language, and custom instructions.
+- Memory data is isolated by authenticated user and can be reviewed or deleted.
 
 ## Phase 2 capabilities
 
@@ -51,6 +60,14 @@ Open http://127.0.0.1:5000, create an account, and start a chat. The model selec
 
 ## Database migrations
 
+For an existing Phase 2 installation, back up your database and apply the included Phase 3 migration:
+
+```powershell
+flask --app run.py db upgrade
+```
+
+The migration adds personalization columns to `users` and creates the `memories` table. New installations should run the normal migration setup below.
+
 The Phase 2 `messages` table adds nullable metadata columns: `model_name`, `prompt_tokens`, and `completion_tokens`.
 
 **New installation:**
@@ -80,6 +97,7 @@ Review generated migration scripts before applying them to any important databas
 | `OLLAMA_TIMEOUT` | `180` | Read timeout in seconds |
 | `CHAT_HISTORY_LIMIT` | `24` | Maximum prior messages sent as conversation context |
 | `LLM_SYSTEM_PROMPT` | Nexora assistant instructions | Base behavior instructions sent before conversation history |
+| `MEMORY_MAX_ITEMS` | `50` | Maximum saved memories included in each prompt |
 | `COOKIE_SECURE` | `false` | Set `true` behind HTTPS in production |
 | `SECRET_KEY` | Must be configured | Flask secret |
 | `JWT_SECRET_KEY` | Must be configured | JWT signing secret |
@@ -98,6 +116,9 @@ All API endpoints except `/health` and the page route require an authenticated J
 | `POST` | `/api/conversations` | Create conversation |
 | `PATCH` | `/api/conversations/<id>` | Rename conversation |
 | `DELETE` | `/api/conversations/<id>` | Delete conversation |
+| `GET/PUT` | `/api/personalization` | Read/update memory and response preferences |
+| `GET/POST` | `/api/personalization/memories` | List/add saved memories |
+| `DELETE` | `/api/personalization/memories/<id>` | Delete a saved memory |
 
 The SSE stream emits `start`, `token`, `done`, or `error` events. Assistant messages are committed only after generation completes successfully. The user prompt is committed before inference, so it remains in the conversation if generation is interrupted.
 
@@ -121,7 +142,7 @@ This is a development/portfolio milestone, not a fully hardened public service. 
 
 - Phase 1 — Modular Flask foundation, authentication, database, and persistent conversations.
 - **Phase 2 — Streaming LLM chat engine, Ollama integration, model selection, and conversation context.**
-- Phase 3 — Memory and personalization.
+- **Phase 3 — Memory and personalization.**
 - Phase 4 — Document intelligence and RAG.
 - Phase 5 — Data analysis and web research.
 - Phase 6 — Production hardening, deployment, and monitoring.

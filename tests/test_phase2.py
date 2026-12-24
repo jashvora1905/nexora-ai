@@ -65,3 +65,47 @@ def test_chat_endpoint_enforces_conversation_ownership(client):
     client.post('/api/auth/register', json={'name': 'Other', 'email': 'other-phase2@example.com', 'password': 'password123'})
     response = client.post(f'/api/chat/{cid}/stream', json={'content': 'private'})
     assert response.status_code == 404
+
+
+def test_personalization_settings_and_memory_crud(client):
+    register_and_create_chat(client)
+    settings = client.get('/api/personalization')
+    assert settings.status_code == 200
+    assert settings.json['settings']['memory_enabled'] is True
+    saved = client.put('/api/personalization', json={
+        'memory_enabled': False, 'response_style': 'detailed',
+        'preferred_language': 'English', 'custom_instructions': 'Use examples.'
+    })
+    assert saved.status_code == 200
+    assert saved.json['settings']['memory_enabled'] is False
+    created = client.post('/api/personalization/memories', json={'content': 'I prefer practical examples.', 'category': 'preferences'})
+    assert created.status_code == 201
+    memory_id = created.json['memory']['id']
+    assert client.get('/api/personalization/memories').json['memories'][0]['content'] == 'I prefer practical examples.'
+    assert client.delete(f'/api/personalization/memories/{memory_id}').status_code == 200
+
+
+def test_memory_is_injected_into_chat_context(client, monkeypatch):
+    from app.routes import chat
+    register_and_create_chat(client)
+    client.post('/api/personalization/memories', json={'content': 'I prefer short explanations.'})
+    seen = {}
+    def fake_stream(messages, model):
+        seen['system'] = messages[0]['content']
+        return iter(['Personalized answer'])
+    monkeypatch.setattr(chat, 'stream_chat', fake_stream)
+    cid = client.post('/api/conversations', json={}).json['conversation']['id']
+    response = client.post(f'/api/chat/{cid}/stream', json={'content': 'Explain memory', 'model': 'qwen3:1.7b'}, buffered=True)
+    assert response.status_code == 200
+    assert 'I prefer short explanations.' in seen['system']
+
+
+def test_automatic_memory_capture_after_success(client, monkeypatch):
+    from app.routes import chat
+    register_and_create_chat(client)
+    monkeypatch.setattr(chat, 'stream_chat', lambda messages, model: iter(['Got it.']))
+    cid = client.post('/api/conversations', json={}).json['conversation']['id']
+    response = client.post(f'/api/chat/{cid}/stream', json={'content': 'I prefer concise answers.', 'model': 'qwen3:1.7b'}, buffered=True)
+    assert response.status_code == 200
+    memories = client.get('/api/personalization/memories').json['memories']
+    assert any('concise answers' in m['content'] for m in memories)

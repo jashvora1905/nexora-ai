@@ -10,3 +10,13 @@
 - Stored model and token usage metadata on assistant messages.
 - Improved conversation actions and model connection status in the UI.
 - Added Phase 2 API tests and setup documentation.
+
+
+## Phase 3 — Memory & Personalization
+
+- Added per-user memory storage with manual add/delete and review controls.
+- Added conservative automatic capture of explicit user facts and preferences after successful generations.
+- Added memory enable/disable control.
+- Added response style, preferred language, and custom instructions.
+- Injected enabled memories and personalization preferences into chat context.
+- Added database migration and API tests.
