@@ -21,10 +21,14 @@
     <div class="account"><div><b id="account-name">User</b><small id="account-email"></small></div><button id="logout" type="button">Log out</button></div>
   </aside>
   <main class="main"><header><div class="header-brand"><strong>Nexora</strong><span id="connection-status" class="status">Checking model…</span></div>
-    <div class="header-actions"><button id="personalization-open" class="theme-toggle" type="button">Personalization</button><button id="theme-toggle" class="theme-toggle" type="button">☾ Dark mode</button><label class="model-picker">Model<select id="model-select" aria-label="Select model"><option>qwen3:1.7b</option></select></label><button id="mobile-new" class="new-chat mobile-only" type="button">＋ New chat</button></div>
+    <div class="header-actions"><button id="knowledge-open" class="theme-toggle" type="button">Knowledge base</button><button id="personalization-open" class="theme-toggle" type="button">Personalization</button><button id="theme-toggle" class="theme-toggle" type="button">☾ Dark mode</button><label class="model-picker">Model<select id="model-select" aria-label="Select model"><option>qwen3:1.7b</option></select></label><button id="mobile-new" class="new-chat mobile-only" type="button">＋ New chat</button></div>
   </header>
   <section id="chat-content" class="chat-content" aria-live="polite"><div class="welcome"><div class="welcome-icon">✦</div><h1>What can I help with?</h1><p>Your AI workspace starts here.</p><div class="suggestions"><button data-prompt="Explain a complex topic in simple terms." type="button">Explain a topic</button><button data-prompt="Help me brainstorm creative ideas." type="button">Brainstorm ideas</button><button data-prompt="Help me write a professional email." type="button">Write something</button></div></div></section>
-  <form id="message-form" class="composer"><textarea id="message-input" rows="1" placeholder="Message Nexora…" maxlength="50000" aria-label="Message Nexora"></textarea>
+  <form id="message-form" class="composer">
+    <div id="attachment-list" class="composer-attachments" aria-live="polite"></div>
+    <textarea id="message-input" rows="1" placeholder="Message Nexora…" maxlength="50000" aria-label="Message Nexora"></textarea>
+    <input id="attachment-input" type="file" class="hidden" multiple accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.md">
+    <button id="attach-button" class="attach-button" type="button" aria-label="Attach files" title="Attach files">＋</button>
     <button id="send-button" type="submit" aria-label="Send message">↑</button><button id="stop-button" class="stop-button hidden" type="button" aria-label="Stop generating">■</button>
     <small>AI can make mistakes. Verify important information.</small>
   </form></main>
@@ -44,5 +48,17 @@
     <div id="memory-list" class="memory-list"></div>
   </section>
 </div>
-<script src="{{ url_for('static', filename='js/app.js', v='5') }}"></script>
+<div id="knowledge-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="knowledge-title">
+  <section class="settings-panel knowledge-panel">
+    <div class="settings-heading"><div><h2 id="knowledge-title">Your knowledge base</h2><p>Upload documents so Nexora can search them when answering your questions.</p></div><button id="knowledge-close" type="button" aria-label="Close">×</button></div>
+    <form id="document-upload-form" class="document-upload-form">
+      <label>Choose a document<input id="document-file" type="file" accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.md" required></label>
+      <small>Supported: PDF, Word, PowerPoint, Excel, CSV, TXT and Markdown. Maximum 12 MB per file.</small>
+      <div class="settings-actions"><button class="primary" id="document-upload-button" type="submit">Upload and index</button><span id="document-status" role="status"></span></div>
+    </form>
+    <div class="memory-heading"><h3>Indexed documents</h3><p>Documents are private to your account. Remove a file to delete its indexed text.</p></div>
+    <div id="document-list" class="document-list"></div>
+  </section>
+</div>
+<script src="{{ url_for('static', filename='js/app.js', v='7') }}"></script>
 </body></html>

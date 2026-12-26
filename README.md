@@ -146,3 +146,31 @@ This is a development/portfolio milestone, not a fully hardened public service. 
 - Phase 4 — Document intelligence and RAG.
 - Phase 5 — Data analysis and web research.
 - Phase 6 — Production hardening, deployment, and monitoring.
+
+## Phase 4: Document Intelligence & RAG
+
+Nexora includes a private document knowledge base. Open **Knowledge base** in the header to upload, review, or delete files. Supported formats are PDF, DOCX, PPTX, XLSX, CSV, TXT, and Markdown (12 MB per file by default). Documents are extracted locally, split into overlapping text sections, and stored per account. When you ask a question, Nexora retrieves relevant sections from your own documents and adds them to the Ollama prompt. Answers include source filename and page/slide references when available.
+
+### Phase 4 setup
+
+1. Install the updated Python packages:
+   ```powershell
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+2. Apply the database migration:
+   ```powershell
+   flask --app run.py db upgrade
+   ```
+3. (Recommended for semantic search) Pull the local embedding model:
+   ```powershell
+   ollama pull nomic-embed-text
+   ```
+4. Start Nexora:
+   ```powershell
+   python run.py
+   ```
+
+If the embedding model is not installed or unavailable, Nexora automatically falls back to keyword-based retrieval. For semantic retrieval, set `OLLAMA_EMBED_MODEL` in `.env` to an installed Ollama embedding model. Uploaded files are stored under `uploads/<user_id>/`; keep this directory backed up and private. The `uploads/` folder is excluded from source control.
+
+Scanned/image-only PDFs do not contain extractable text and currently require OCR before upload. Document extraction and indexing happen synchronously during upload, so very large or complex files may take a little time.

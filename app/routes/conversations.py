@@ -1,4 +1,6 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, current_app
+from pathlib import Path
+import shutil
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from sqlalchemy import desc
 from app.extensions import db
@@ -39,7 +41,11 @@ def rename_conversation(conversation_id):
 def delete_conversation(conversation_id):
     c = owned_conversation(conversation_id)
     if not c: return jsonify(error='Conversation not found.'), 404
-    db.session.delete(c); db.session.commit(); return jsonify(message='Conversation deleted.')
+    attachment_dir = Path(current_app.config['DOCUMENT_UPLOAD_DIR']) / 'chat_attachments' / str(owner_id()) / str(conversation_id)
+    db.session.delete(c); db.session.commit()
+    try: shutil.rmtree(attachment_dir, ignore_errors=True)
+    except OSError: current_app.logger.warning('Could not remove chat attachment directory %s', attachment_dir)
+    return jsonify(message='Conversation deleted.')
 @conversations_bp.post('/<int:conversation_id>/messages')
 @jwt_required()
 def add_message(conversation_id):
